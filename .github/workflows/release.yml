@@ -132,6 +132,10 @@ jobs:
       - name: 发布到 npm
         if: steps.exists.outputs.already == 'false' && github.event.inputs.dry_run != 'true'
         working-directory: ${{ matrix.dir }}
+        env:
+          # 可选兜底：npm CLI 会先试 OIDC（Trusted Publishing），失败才回退 token。
+          # secret 不存在时这里就是空串，不影响 OIDC 路径。
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: npm publish --access public --provenance
 
       - name: 预演模式（不发布）
