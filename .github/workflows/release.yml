@@ -132,10 +132,9 @@ jobs:
       - name: 发布到 npm
         if: steps.exists.outputs.already == 'false' && github.event.inputs.dry_run != 'true'
         working-directory: ${{ matrix.dir }}
-        env:
-          # 可选兜底：npm CLI 会先试 OIDC（Trusted Publishing），失败才回退 token。
-          # secret 不存在时这里就是空串，不影响 OIDC 路径。
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        # 不传 NODE_AUTH_TOKEN：2026 年起 bypass-2FA token 不能再用于直接发布，
+        # 设置它 npm 会走 token 路径而报 404（日志里会打 deprecation 提示）。
+        # 清空这个变量，npm CLI 才会用 GitHub Actions 的 OIDC 短命证书。
         run: npm publish --access public --provenance
 
       - name: 预演模式（不发布）
