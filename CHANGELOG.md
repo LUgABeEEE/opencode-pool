@@ -1,5 +1,17 @@
 # 变更记录
 
+## 0.3.2
+
+在 DSH 网页里「更换 API 密钥」后，号池仍拿旧 key 打上游（`usage HTTP 403`）——轮换看起来失效了。
+
+- 修：`KeyStore._dsh_refs()` 把 `.credentials.yaml` 的 `refs` 缓存在内存里（进程启动时读一次就
+  不再读）。DSH 网页换 key 是**直接改写**这份文件，所以正在跑的号池永远看不到新 key，
+  直到重启；`source=dsh` 的账号（go01/go02/go25 这类）一换 key 就 403。改为每次现读
+  （与 `SecretStore` 同一个教训：那处早就去掉缓存了，这处漏了）。新增回归测试
+- 说明：DSH 0.3.0-rc.3 没有改插件契约（`@deepseek-ai/dsh-host-webserver` /
+  `dsh-plugin-manager` / `dsh-client-ui-settings-models` 的 rc.3 包与 rc.2 逐字节一致），
+  `dsh-plugin-opencode-pool` 无需适配改动
+
 ## 0.3.1
 
 Windows 真机验证（Win11 + Python 3.13）抓出来的两个打包/启动问题。

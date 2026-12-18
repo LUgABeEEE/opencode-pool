@@ -2154,6 +2154,15 @@ class KeyStoreTest(unittest.TestCase):
         with mock.patch.dict(os.environ, {"K_DSH_ONLY": ""}):
             self.assertEqual(self.keys.get("K_DSH_ONLY"), "dsh-only")
 
+    def test_rotated_dsh_ref_is_seen_without_restart(self):
+        """DSH 网页里换了 key（直接改 .credentials.yaml），运行中的号池要立刻跟上。"""
+        self.assertEqual(self.keys.get("K_DSH_ONLY"), "dsh-only")
+        with open(self.yaml, "w", encoding="utf-8") as f:
+            f.write("refs:\n  K_DSH_ONLY: dsh-rotated\n")
+        self.assertEqual(self.keys.get("K_DSH_ONLY"), "dsh-rotated",
+                         "缓存旧 refs 会让面板换 key 后号池永远取旧 key")
+        self.assertEqual(self.keys.source("K_DSH_ONLY"), "dsh")
+
 # ── 结构化请求日志 requests.jsonl ─────────────────────────────────────
 SPEC_KEYS = {
     "ts", "req_id", "method", "path", "model", "stream", "account", "provider",

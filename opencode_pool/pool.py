@@ -54,8 +54,6 @@ class KeyStore:
     def __init__(self, credentials_yaml: str, secrets_file: str = ""):
         self._path = os.path.expanduser(credentials_yaml or "")
         self.store = SecretStore(secrets_file)
-        self._refs: dict[str, str] | None = None
-        self._lock = threading.Lock()
 
     @staticmethod
     def _read_refs(path: str) -> dict[str, str]:
@@ -74,10 +72,14 @@ class KeyStore:
         return out
 
     def _dsh_refs(self) -> dict[str, str]:
-        with self._lock:
-            if self._refs is None:
-                self._refs = self._read_refs(self._path)
-        return self._refs
+        """每次都重新读 `.credentials.yaml`，不缓存。
+
+        和 SecretStore 同一个教训：DSH 网页「更换 API 密钥」会直接改写这份
+        文件，而号池进程可能已经跑了好几天。缓存住旧 refs 会让轮换永远不生效
+        ——面板里改完 key，号池还在拿旧 key 打上游（403 / usage HTTP 403），
+        看起来就是「API 密钥轮换换不了」。文件只有几 KB，每个请求读一次可以忽略。
+        """
+        return self._read_refs(self._path)
 
     def get(self, env_name: str) -> str | None:
         if not env_name:
