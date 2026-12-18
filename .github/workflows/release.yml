@@ -80,7 +80,8 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          # Trusted Publishing (OIDC) 需要 npm CLI ≥ 11.5.1；Node 24 自带 npm 11
+          node-version: "24"
           registry-url: "https://registry.npmjs.org"
 
       # tag（dispatch 时取根 manifest）、本包 manifest、pyproject 三处版本必须一致
@@ -104,14 +105,11 @@ jobs:
           [ "$tag" = "$mine" ] || { echo "::error::${{ matrix.package }} manifest $mine 与 tag $tag 不一致"; exit 1; }
           [ "$tag" = "$python" ] || { echo "::error::pyproject.toml $python 与 tag $tag 不一致"; exit 1; }
 
-      - name: 密钥检查
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          if [ -z "${NODE_AUTH_TOKEN:-}" ]; then
-            echo "::error::缺少 NPM_TOKEN secret（npmjs.com → Access Tokens → Automation）"
-            exit 1
-          fi
+      # 认证：优先 Trusted Publishing（OIDC，`id-token: write` 已在 workflow 顶层）。
+      # 不再传 NODE_AUTH_TOKEN —— 旧 granular token 默认 7 天过期，过期后 npm 对
+      # PUT 回 404（"is not in this registry"），看起来像包不存在，实际是认证失效。
+      # 万一还没在 npmjs.com 配好 Trusted Publisher，可以临时补一个 NPM_TOKEN
+      # secret（见 docs/releasing.md）；不设时 npm 会自动走 OIDC。
 
       # 打包清单要在日志里：发布出去的就是这些文件，人眼能核
       - name: 打包预演
@@ -121,8 +119,6 @@ jobs:
       # 同一个版本重复触发时直接跳过，而不是红一次
       - name: 是否已发布
         id: exists
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           if [ "${{ matrix.dir }}" = "." ]; then manifest="./package.json"; else manifest="./${{ matrix.dir }}/package.json"; fi
           version=$(node -p "require('$manifest').version")
@@ -136,8 +132,6 @@ jobs:
       - name: 发布到 npm
         if: steps.exists.outputs.already == 'false' && github.event.inputs.dry_run != 'true'
         working-directory: ${{ matrix.dir }}
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: npm publish --access public --provenance
 
       - name: 预演模式（不发布）

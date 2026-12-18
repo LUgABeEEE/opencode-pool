@@ -6,18 +6,34 @@
 不需要在本机 `npm login`（npm 的 web 登录会回落到交互式用户名 / 密码 / OTP，
 无人值守时走不通）。
 
-## 一次性准备：NPM_TOKEN
+## 一次性准备：Trusted Publishing（推荐，OIDC）
 
-1. 打开 <https://www.npmjs.com/settings/~/tokens> → **Generate New Token** →
-   选 **Automation**（不是 Publish：Automation 绕过 OTP，CI 才能用）
-2. 复制 token（只显示一次）
-3. 打开 <https://github.com/LUgABeEEE/opencode-pool/settings/secrets/actions> →
-   **New repository secret** → Name 填 `NPM_TOKEN`，Value 粘贴 token → Add secret
+workflow 走 npm 的 **Trusted Publishing**（OIDC），不再依赖长期 token：
+`npm publish` 在 GitHub Actions 里自动换一张短命证书（`id-token: write` 已在
+`release.yml` 顶层）。两个包**各配一次**：
 
-> 用 `gh` 也行，而且不必把 token 贴进任何对话：
-> ```bash
-> gh secret set NPM_TOKEN --repo LUgABeEEE/opencode-pool   # 交互式粘贴，输入不回显
-> ```
+1. 打开 <https://www.npmjs.com/package/opencode-pool/access> →
+   Settings → **Trusted publishing** / Trusted Publisher → 选 **GitHub Actions**
+2. 填：Organization or user = `LUgABeEEE`，Repository = `opencode-pool`，
+   Workflow filename = `release.yml`；**勾上允许 `npm publish`**（默认只允许
+   `npm stage publish`，不勾会 404）
+3. 对 <https://www.npmjs.com/package/dsh-plugin-opencode-pool/access> 重复一遍
+4. 配好后 **2 天内**完成一次成功发布，否则这条 trusted publisher 会过期
+
+要求：publish job 的 Node 版本 ≥ 22.14（workflow 已用 24，自带 npm ≥ 11.5.1）。
+配好之后 `NPM_TOKEN` secret 可以删掉。
+
+### 回退：NPM_TOKEN（不再推荐）
+
+仍然支持用 repository secret `NPM_TOKEN` 兜底：npmjs.com → Access Tokens →
+**Generate New Token**（Granular，Read and write）→ 勾 **Bypass 2FA**；
+然后
+```bash
+gh secret set NPM_TOKEN --repo LUgABeEEE/opencode-pool   # 交互式粘贴，输入不回显
+```
+⚠️ 2026 年起新增的 write 型 granular token **默认 7 天过期**（最长 90 天）。
+过期后 `npm publish` 会在 PUT 阶段报 `E404 ... is not in this registry`，
+很容易被误判成「包不存在」——实际是认证失效。所以别把它当长期方案。
 
 ## 每次发版
 
