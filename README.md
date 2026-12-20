@@ -5,7 +5,7 @@
 自带控制台与 Prometheus 指标。
 
 [![ci](https://github.com/LUgABeEEE/opencode-pool/actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/main/LICENSE)
 
 ## 它解决什么
 
@@ -165,4 +165,4 @@ OpenCode 的条款写明会监控滥用流量。多账号合并成一个入口�
 
 ## License
 
-[MIT](LICENSE) · Copyright (c) 2026 lugabe / GitHub LUgABeEEE
+[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE) · Copyright (c) 2026 lugabe / GitHub LUgABeEEE
