@@ -143,4 +143,4 @@ winclient/
 
 ## License
 
-沿用上游 [MIT](../LICENSE)。
+沿用 [MIT + NO CLAUDE License (MITNC-1.0)](../LICENSE)。
