@@ -6,6 +6,7 @@
 
 [![ci](https://github.com/LUgABeEEE/opencode-pool/actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/main/LICENSE)
+[![declauded](https://raw.githubusercontent.com/delip/declauded/main/declauded.svg)](https://github.com/delip/declauded)
 
 ## 它解决什么
 
